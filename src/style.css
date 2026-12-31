@@ -1,0 +1,252 @@
+:root {
+  --bg: #ffffff;
+  --panel: #f6f7f9;
+  --border: #e3e5e8;
+  --text: #1f2328;
+  --muted: #6b7280;
+  --accent: #2563eb;
+  --ok: #15803d;
+  --warn: #b45309;
+  --bad: #b91c1c;
+  color-scheme: light dark;
+  font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1c1e22;
+    --panel: #25282d;
+    --border: #34373d;
+    --text: #e6e8eb;
+    --muted: #9aa0a8;
+    --accent: #60a5fa;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+body { display: flex; flex-direction: column; overflow: hidden; user-select: none; }
+.muted { color: var(--muted); }
+
+header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 12px 6px;
+}
+header .title { display: flex; flex-direction: column; }
+header .title span { font-size: 11px; }
+header .actions button {
+  background: none; border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); width: 28px; height: 26px; font-size: 14px;
+}
+header .actions button:hover { background: var(--panel); }
+
+nav {
+  display: flex; gap: 2px; padding: 0 8px; border-bottom: 1px solid var(--border); overflow-x: auto;
+}
+nav button {
+  background: none; border: none; color: var(--muted); padding: 7px 7px;
+  border-bottom: 2px solid transparent; white-space: nowrap; font: inherit;
+}
+nav button.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.count {
+  display: inline-block; margin-left: 5px; padding: 0 6px; border-radius: 9px;
+  background: var(--accent); color: white; font-size: 11px; font-weight: 600;
+}
+.count.quiet { background: var(--border); color: var(--text); }
+
+.controls { display: flex; gap: 6px; padding: 8px 12px; }
+.controls { align-items: center; }
+.controls select, .controls input[type="search"] {
+  font: inherit; font-size: 12px; padding: 3px 6px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text); min-width: 0;
+}
+/* The two lists share the space, the filter field keeps a readable width. */
+.controls select { flex: 1 1 0; }
+.controls input[type="search"] { flex: 1.2 1 0; min-width: 90px; }
+
+#banner .error, #banner .info { margin: 0 12px 8px; padding: 6px 8px; border-radius: 6px; font-size: 12px; }
+#banner .error { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+#banner .info { background: var(--panel); color: var(--muted); }
+
+main { flex: 1; overflow-y: auto; padding: 0 12px 12px; }
+article {
+  position: relative;
+  padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 8px;
+  border-left-width: 3px;
+}
+article.actionable { border-left-color: var(--accent); }
+article:hover { background: var(--panel); }
+.meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); gap: 8px; }
+.pr-title { font-weight: 600; margin: 2px 0; }
+.reason { font-size: 12px; }
+.detail {
+  font-size: 12px; color: var(--muted); margin-top: 3px; padding-left: 8px;
+  border-left: 2px solid var(--border);
+}
+.badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+.badge {
+  font-size: 10.5px; padding: 1px 6px; border-radius: 9px; background: var(--panel);
+  border: 1px solid var(--border); color: var(--muted);
+}
+.badge.ok { color: var(--ok); }
+.badge.warn { color: var(--warn); }
+.badge.bad { color: var(--bad); }
+
+.empty { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 14px; }
+.empty small { display: block; margin-top: 8px; font-size: 12px; }
+
+.controls .toggle { display: flex; align-items: center; gap: 3px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+section h3 {
+  position: sticky; top: 0; z-index: 1; margin: 10px 0 6px; padding: 4px 0;
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; background: var(--bg);
+}
+section:first-child h3 { margin-top: 0; }
+.badge.asked { color: white; background: var(--accent); border-color: var(--accent); }
+
+/* ----- Settings panel ----- */
+#settings {
+  position: fixed; inset: 0; background: var(--bg); z-index: 10;
+  display: flex; flex-direction: column;
+}
+#settings[hidden] { display: none; }
+#repo-list { flex: 1; overflow-y: auto; padding: 0 12px; }
+#repo-list label {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; align-items: start;
+  padding: 6px 4px; border-bottom: 1px solid var(--border);
+}
+#repo-list label:hover { background: var(--panel); }
+#repo-list input { margin-top: 3px; }
+#repo-list .name { font-weight: 600; }
+#repo-list .desc { grid-column: 2 / 4; font-size: 11.5px; color: var(--muted); }
+#repo-list .stats { font-size: 11px; color: var(--muted); white-space: nowrap; }
+#settings footer {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 12px; border-top: 1px solid var(--border);
+}
+#settings footer button {
+  font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+}
+#settings footer button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+#settings footer button.link { border: none; background: none; color: var(--accent); padding: 4px 0; }
+
+/* ----- Mark as read ----- */
+article .badges { padding-right: 150px; min-height: 20px; }
+.card-actions {
+  position: absolute; bottom: 8px; right: 8px; display: flex; gap: 4px;
+}
+button.mark, button.review {
+  font: inherit; font-size: 11px;
+  padding: 1px 7px; border-radius: 9px;
+  border: 1px solid var(--border); background: var(--bg); color: var(--muted);
+  opacity: 0; transition: opacity 0.1s;
+}
+article:hover button.mark, article.read button.mark, article:hover button.review { opacity: 1; }
+button.mark:hover, button.review:hover { color: var(--text); border-color: var(--muted); }
+button.review { color: var(--accent); }
+.toast {
+  position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20; padding: 8px 10px;
+  border-radius: 8px; background: var(--text); color: var(--bg); font-size: 12px;
+}
+article.read { opacity: 0.5; }
+section h3 { display: flex; justify-content: space-between; align-items: baseline; }
+button.mark-group, button.read-toggle {
+  font: inherit; font-size: 11px; text-transform: none; letter-spacing: 0; font-weight: 400;
+  background: none; border: none; color: var(--accent); padding: 0;
+}
+button.read-toggle { display: block; margin: 10px auto 4px; }
+
+/* ----- Settings rows ----- */
+.setting-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 12px;
+}
+.setting-row select {
+  font: inherit; font-size: 12px; padding: 3px 6px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+}
+.setting-note { padding: 2px 12px 6px; font-size: 11.5px; color: var(--muted); }
+.setting-note.warn { color: var(--warn); }
+.setting-title {
+  margin: 6px 12px 0; padding-top: 8px; border-top: 1px solid var(--border);
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em;
+}
+
+/* ----- PR size ----- */
+.badge.size .add { color: var(--ok); }
+.badge.size .del { color: var(--bad); }
+
+/* Always the system arrow, like a native macOS app: changing the pointer on hover makes
+   macOS redraw a customized pointer (Accessibility) at each move, which lags. */
+* { cursor: default !important; }
+input:not([type="checkbox"]), textarea { cursor: text !important; }
+/* Several reasons on the same PR */
+.part + .part { margin-top: 4px; }
+.part-read { opacity: 0.5; }
+
+/* ----- Status of my PRs ----- */
+article.stage-ready { border-left-color: var(--ok); }
+article.stage-todo { border-left-color: var(--warn); }
+article[class^="stage-"] .badges { padding-right: 0; }
+.badge.base { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ----- Grouped reviews ----- */
+/* The whole left strip of the card ticks the box. */
+.pick-zone {
+  position: absolute; top: 0; bottom: 0; left: 0; width: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-right: 1px solid var(--border); border-radius: 5px 0 0 5px;
+}
+.pick-zone:hover, .pick-zone:has(:checked) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+article:has(.pick-zone) { padding-left: 50px; }
+input.pick { margin: 0; width: 16px; height: 16px; }
+#batch { display: flex; justify-content: flex-end; gap: 8px; padding: 8px 12px; border-top: 1px solid var(--border); background: var(--panel); }
+#batch[hidden] { display: none; }
+
+/* ----- Review from a URL ----- */
+#url-form { display: flex; gap: 6px; padding: 4px 12px 8px; }
+#url-form[hidden] { display: none; }
+#url-form input {
+  flex: 1; min-width: 0; font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 6px; cursor: text !important;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text); user-select: text;
+}
+#url-form button { font: inherit; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: white; white-space: nowrap; }
+#url-form button:disabled { opacity: 0.6; }
+#batch button { font: inherit; font-size: 12px; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+#batch #batch-launch { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
+
+/* ----- Settings pages ----- */
+#settings-tabs { flex-shrink: 0; }
+.page { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; padding-top: 6px; }
+.page[hidden] { display: none; }
+.page[data-page="repos"] { padding-top: 0; overflow: hidden; }
+.setting-row input[type="number"] { width: 64px; text-align: right; }
+.setting-block { display: flex; flex-direction: column; gap: 4px; padding: 8px 12px 4px; }
+.setting-block.grow { flex: 1; min-height: 160px; }
+.setting-block.grow textarea { flex: 1; }
+.setting-head { display: flex; justify-content: space-between; gap: 8px; }
+.setting-row input[type="number"], .setting-block input, .setting-block textarea {
+  font: inherit; font-size: 12px; padding: 4px 8px; border-radius: 6px; resize: none; user-select: text;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+}
+button.link { font: inherit; font-size: 12px; border: none; background: none; color: var(--accent); padding: 0; }
+button.add-repo {
+  display: block; width: 100%; margin: 2px 0 6px; padding: 7px; font: inherit; font-weight: 600; border-radius: 6px;
+  border: 1px dashed var(--accent); background: none; color: var(--accent);
+}
+#repo-list .name .muted { font-weight: 400; }
+
+/* ----- First launch ----- */
+#setup { position: fixed; inset: 0; z-index: 9; background: var(--bg); padding: 28px 32px; overflow-y: auto; }
+#setup[hidden] { display: none; }
+#setup h2 { margin: 0 0 4px; }
+#setup h3 { margin: 22px 0 6px; font-size: 14px; }
+#setup p { margin: 0 0 8px; }
+#setup pre { margin: 0 0 8px; padding: 8px 10px; border-radius: 6px; background: var(--panel); border: 1px solid var(--border); user-select: text; }
+#setup .ok { color: var(--ok); }
+#setup .bad { color: var(--bad); margin-bottom: 8px; }
+#setup button:not(.link) { font: inherit; padding: 5px 14px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel); color: var(--text); }
+#setup button.primary { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
+#setup button:disabled { opacity: 0.5; }
+.setup-actions { display: flex; align-items: center; gap: 14px; margin-top: 10px; }

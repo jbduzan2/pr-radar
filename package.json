@@ -1,0 +1,23 @@
+{
+  "name": "pr-radar",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Menu bar app that shows only the GitHub pull requests that need you",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "tsc --noEmit -p .",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-opener": "^2.7.3"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "typescript": "^5.9.0",
+    "vite": "^8.4.1"
+  }
+}

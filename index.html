@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PR Radar</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="title">
+        <strong>PR Radar</strong>
+        <span id="status" class="muted"></span>
+      </div>
+      <div class="actions">
+        <button id="from-url" title="Review a PR from its URL" data-fr-title="Lancer une review depuis l'URL d'une PR">✦</button>
+        <button id="refresh" title="Refresh" data-fr-title="Rafraîchir">↻</button>
+        <button id="config" title="Followed repos and settings" data-fr-title="Repos suivis et réglages">⚙</button>
+      </div>
+    </header>
+
+    <form id="url-form" hidden>
+      <input id="url-input" type="text" placeholder="Paste the URL of a GitHub PR" data-fr-placeholder="Colle l'URL d'une PR GitHub" autocomplete="off" spellcheck="false" />
+      <button type="submit" data-fr="✦ Lancer la review">✦ Start the review</button>
+    </form>
+
+    <nav id="tabs"></nav>
+
+    <div class="controls">
+      <select id="sort" title="Sort" data-fr-title="Tri">
+        <option value="priority" data-fr="Priorité : plus proches du merge">Priority: closest to merge</option>
+        <option value="oldest" data-fr="Plus anciennes d'abord">Oldest first</option>
+        <option value="newest" data-fr="Plus récentes d'abord">Newest first</option>
+        <option value="activity" data-fr="Dernière activité">Latest activity</option>
+      </select>
+      <select id="repo" title="Repo"></select>
+      <input id="search" type="search" placeholder="Filter (title, author, #…)" data-fr-placeholder="Filtrer (titre, auteur, n°…)" />
+      <label class="toggle" title="Group by repo" data-fr-title="Grouper par repo"><input id="group" type="checkbox" /> Repos</label>
+    </div>
+
+    <div id="banner"></div>
+    <main id="list"></main>
+    <div id="batch" hidden>
+      <button id="batch-clear" data-fr="Tout décocher">Clear selection</button>
+      <button id="batch-launch"></button>
+    </div>
+
+    <div id="setup" hidden>
+      <h2 data-fr="Bienvenue dans PR Radar">Welcome to PR Radar</h2>
+      <p class="muted" data-fr="L'app vit dans la barre des menus et ne montre que les PR GitHub qui ont besoin de toi.">The app lives in the menu bar and only shows the GitHub PRs that need you.</p>
+      <h3 data-fr="1. Connexion à GitHub">1. GitHub connection</h3>
+      <div id="setup-github"></div>
+      <div id="setup-help" hidden>
+        <p data-fr="PR Radar utilise la GitHub CLI. Dans un terminal, lance :">PR Radar uses the GitHub CLI. In a terminal, run:</p>
+        <pre>brew install gh
+gh auth login</pre>
+        <button id="setup-retry" data-fr="Réessayer">Try again</button>
+      </div>
+      <h3 data-fr="2. Repos à suivre">2. Repos to follow</h3>
+      <p data-fr="Coche les repos de ton équipe. Sans repo, tu ne verras que les PR qui t'impliquent déjà.">Tick the repos of your team. Without any, you only see the PRs that already involve you.</p>
+      <div class="setup-actions">
+        <button id="setup-repos" class="primary" data-fr="Choisir les repos">Choose the repos</button>
+        <button id="setup-skip" class="link" data-fr="Plus tard">Later</button>
+      </div>
+    </div>
+
+    <div id="settings" hidden>
+      <header>
+        <div class="title">
+          <strong data-fr="Réglages">Settings</strong>
+        </div>
+        <div class="actions"><button id="settings-close" title="Close" data-fr-title="Fermer">✕</button></div>
+      </header>
+      <nav id="settings-tabs">
+        <button data-page="repos"><span data-fr="Repos">Repos</span><span id="settings-count" class="count"></span></button>
+        <button data-page="general" data-fr="Général">General</button>
+        <button data-page="review" data-fr="Reviews">Reviews</button>
+      </nav>
+
+      <div class="page" data-page="repos">
+        <div class="controls">
+          <input id="repo-search" type="search" placeholder="Search, or type owner/repo to add one" data-fr-placeholder="Chercher, ou taper propriétaire/repo pour l'ajouter" />
+          <label class="toggle"><input id="repo-only-selected" type="checkbox" /> <span data-fr="Cochés">Ticked</span></label>
+        </div>
+        <div id="repo-list"></div>
+      </div>
+
+      <div class="page" data-page="general">
+        <div class="setting-row">
+          <label for="set-language" data-fr="Langue">Language</label>
+          <select id="set-language">
+            <option value="auto" data-fr="Celle du système">System</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <label for="set-approvals" data-fr="Approbations nécessaires (une PR qui les a ne s'affiche plus)">Required approvals (a PR with that many is no longer shown)</label>
+          <input id="set-approvals" type="number" min="1" max="20" />
+        </div>
+        <div class="setting-row">
+          <label for="set-interval" data-fr="Minutes entre deux vérifications">Minutes between two checks</label>
+          <input id="set-interval" type="number" min="1" max="1440" />
+        </div>
+        <div class="setting-row">
+          <label for="set-notify" data-fr="Notifications">Notifications</label>
+          <input id="set-notify" type="checkbox" />
+        </div>
+        <div class="setting-row">
+          <label for="set-teams" data-fr="Compter les revues demandées à mes équipes GitHub">Count the reviews requested from my GitHub teams</label>
+          <input id="set-teams" type="checkbox" />
+        </div>
+        <div class="setting-row">
+          <label for="set-drafts" data-fr="Afficher les brouillons dans les PR à relire">Show drafts in the PRs to review</label>
+          <input id="set-drafts" type="checkbox" />
+        </div>
+        <div class="setting-block">
+          <label for="set-ignored" data-fr="Auteurs ignorés, séparés par des virgules">Ignored authors, separated by commas</label>
+          <input id="set-ignored" type="text" autocomplete="off" spellcheck="false" />
+        </div>
+      </div>
+
+      <div class="page" data-page="review">
+        <div class="setting-row">
+          <label for="set-app" data-fr="Ouvrir les reviews dans">Open the reviews in</label>
+          <select id="set-app">
+            <option value="claude" data-fr="App Claude">Claude app</option>
+            <option value="iterm">iTerm2</option>
+            <option value="terminal">Terminal</option>
+          </select>
+        </div>
+        <div id="set-app-note" class="setting-note"></div>
+        <div class="setting-row">
+          <label for="set-opens-pr" data-fr="Ouvrir aussi la PR dans le navigateur">Also open the PR in the browser</label>
+          <input id="set-opens-pr" type="checkbox" />
+        </div>
+        <div class="setting-block">
+          <label for="set-roots" data-fr="Dossiers où chercher tes clones, un par ligne">Folders in which to look for your clones, one per line</label>
+          <textarea id="set-roots" rows="3" spellcheck="false"></textarea>
+        </div>
+        <div class="setting-block grow">
+          <div class="setting-head">
+            <label for="set-prompt" data-fr="Prompt de review ({url} = lien de la PR)">Review prompt ({url} = link to the PR)</label>
+            <button id="set-prompt-reset" class="link" data-fr="Remettre celui d'origine">Restore the built-in one</button>
+          </div>
+          <textarea id="set-prompt" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <footer>
+        <button id="open-file" class="link" data-fr="Ouvrir le fichier de réglages…">Open the settings file…</button>
+        <span>
+          <button id="settings-cancel" data-fr="Annuler">Cancel</button>
+          <button id="settings-save" class="primary" data-fr="Enregistrer">Save</button>
+        </span>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
