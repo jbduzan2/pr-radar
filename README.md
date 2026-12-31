@@ -9,17 +9,22 @@ The interface is in English and French.
 
 ## Install
 
-There is no prebuilt download: the app is not signed by Apple, so you build it on your Mac (macOS 13 or later).
-
-You need the [GitHub CLI](https://cli.github.com), signed in (`gh auth login`), [Node.js](https://nodejs.org) 22 or later,
-[Rust](https://rustup.rs) and the Xcode command line tools (`xcode-select --install`).
+With [Homebrew](https://brew.sh), on macOS 13 or later:
 
 ```bash
-npm ci
-npm run tauri build
-ditto "src-tauri/target/release/bundle/macos/PR Radar.app" "/Applications/PR Radar.app"
-open "/Applications/PR Radar.app"
+brew install jbduzan2/tap/pr-radar
+pr-radar
 ```
+
+The app is not signed by Apple, so there is no prebuilt download: Homebrew builds it on your Mac, which takes a few minutes.
+
+To find it in Spotlight, copy it to your Applications folder (do it again after each update):
+
+```bash
+ditto "$(brew --prefix)/opt/pr-radar/PR Radar.app" "/Applications/PR Radar.app"
+```
+
+PR Radar reads GitHub through the [GitHub CLI](https://cli.github.com), which must be signed in (`gh auth login`).
 
 On the first launch, a panel checks the GitHub connection and lets you pick the repos to follow.
 macOS may then ask whether the app can send notifications.
@@ -66,12 +71,21 @@ The app talks only to the GitHub API, with the token of the GitHub CLI, which it
 
 ## Development
 
+You need [Node.js](https://nodejs.org) 22 or later, [Rust](https://rustup.rs) and the Xcode command line tools (`xcode-select --install`).
+
 ```bash
 npm ci
 npm run tauri dev                                               # app in development mode
 npm run check                                                   # TypeScript
 cargo test --lib --manifest-path src-tauri/Cargo.toml           # Rust tests (run `npm run build` once before)
 cargo run --example dump --manifest-path src-tauri/Cargo.toml   # one check, result as JSON
+```
+
+To build the app and install it from the source:
+
+```bash
+npm run tauri build
+ditto "src-tauri/target/release/bundle/macos/PR Radar.app" "/Applications/PR Radar.app"
 ```
 
 - `src-tauri/src/radar.rs`: the rules that decide which PR goes in which tab.
